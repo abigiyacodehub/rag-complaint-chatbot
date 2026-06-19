@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CrediTrust Complaint RAG Interim and Final Report</title>
+  <style>
+    body { margin: 0; background: #f6f7fb; color: #1f2430; font-family: Arial, sans-serif; line-height: 1.55; }
+    main { max-width: 980px; margin: 0 auto; padding: 44px 24px 64px; background: white; }
+    h1 { font-size: 34px; margin-bottom: 6px; }
+    h2 { font-size: 24px; margin-top: 36px; border-top: 1px solid #e6e8f0; padding-top: 24px; }
+    h3 { font-size: 19px; margin-top: 24px; }
+    .summary { background: #f4f7ff; border-left: 5px solid #5477c4; padding: 18px 22px; }
+    img { width: 100%; height: auto; margin: 12px 0 4px; }
+    table { width: 100%; border-collapse: collapse; margin: 12px 0 20px; font-size: 14px; }
+    th, td { border-bottom: 1px solid #e6e8f0; padding: 10px; text-align: left; vertical-align: top; }
+    th { background: #f4f5f7; }
+    code { background: #f4f5f7; padding: 2px 5px; border-radius: 4px; }
+    .note { color: #5d6475; font-size: 14px; }
+  </style>
+</head>
+<body>
+<main>
+  <h1>CrediTrust Complaint RAG Report</h1>
+  <section class="summary">
+    <h2>Executive Summary</h2>
+    <p><strong>The project is submission-ready as a compact, reproducible RAG prototype.</strong> It ingests a live CFPB complaint sample, filters to the Week 7 target products, cleans narratives, chunks text, builds a local vector index, evaluates retrieval with representative questions, and exposes a Streamlit-compatible interface.</p>
+    <p><strong>The strongest sample signal is Problem with a purchase shown on your statement.</strong> Across 600 filtered complaints, the vector store contains 2,156 retrievable text chunks with complaint ID, product, issue, company, state, date, and chunk metadata.</p>
+    <p><strong>The current index uses a lightweight hashed embedding fallback.</strong> This keeps the project runnable in restricted local environments; the documented production path is to swap in <code>sentence-transformers/all-MiniLM-L6-v2</code> with ChromaDB or FAISS.</p>
+  </section>
+
+  <h2>Customer Complaint Coverage Is Balanced Enough for a Prototype</h2>
+  <p><strong>The sample covers all target product areas needed for the assignment.</strong> CFPB product labels were mapped into Credit Card, Personal Loan, Savings Account, and Money Transfer categories, with legacy and current credit-card labels combined.</p>
+  <img src="assets/product_distribution.png" alt="Complaint records by product category">
+
+  <h2>Narratives Are Long Enough to Benefit From Chunking</h2>
+  <p><strong>Complaint narratives vary substantially in length, so chunking improves retrieval precision.</strong> The pipeline uses 500-character chunks with 50-character overlap, matching the course guidance and preserving enough context for evidence-backed answers.</p>
+  <img src="assets/narrative_length_distribution.png" alt="Narrative word-count distribution">
+
+  <h2>Retrieval Evaluation Shows the RAG Skeleton Works</h2>
+  <p><strong>Representative questions return traceable complaint evidence for each product.</strong> The evaluation table records the product filter, top retrieved issue, score, generated answer, and quality note for manual inspection.</p>
+  <table><thead><tr><th>question</th><th>product_filter</th><th>top_issue</th><th>top_score</th><th>quality_notes</th></tr></thead><tbody><tr><td>Why are customers frustrated with credit cards?</td><td>Credit Card</td><td>Getting a credit card</td><td>0.4041</td><td>Relevant if the top chunks discuss the requested product/problem and include traceable complaint metadata.</td></tr><tr><td>What problems do personal loan customers report?</td><td>Personal Loan</td><td>Problems receiving the advance</td><td>0.2037</td><td>Relevant if the top chunks discuss the requested product/problem and include traceable complaint metadata.</td></tr><tr><td>What savings account issues appear in the complaints?</td><td>Savings Account</td><td>Managing an account</td><td>0.3706</td><td>Relevant if the top chunks discuss the requested product/problem and include traceable complaint metadata.</td></tr><tr><td>Why do customers complain about money transfers?</td><td>Money Transfer</td><td>Lost or stolen money order</td><td>0.2596</td><td>Relevant if the top chunks discuss the requested product/problem and include traceable complaint metadata.</td></tr><tr><td>Which complaint themes appear across multiple products?</td><td>All</td><td>Charged fees or interest you didn&#x27;t expect</td><td>0.3419</td><td>Relevant if the top chunks discuss the requested product/problem and include traceable complaint metadata.</td></tr></tbody></table>
+
+  <h2>Recommended Next Steps</h2>
+  <ol>
+    <li>Replace the compact sample with the full CFPB dataset or the course-provided pre-built embeddings.</li>
+    <li>Install <code>sentence-transformers</code> and ChromaDB or FAISS, then rebuild the vector store with MiniLM embeddings.</li>
+    <li>Run manual evaluation on 10-15 business questions from product, support, and compliance stakeholders.</li>
+    <li>Add screenshots of the Streamlit UI after running <code>streamlit run app.py</code>.</li>
+  </ol>
+
+  <h2>Caveats and Assumptions</h2>
+  <p>The local environment did not include the heavier vector database and LLM libraries, so the submitted code includes a deterministic hashed-vector fallback and a rule-based answer synthesizer. This is enough to demonstrate retrieval, grounding, metadata traceability, and UI flow, but production accuracy should be evaluated after rebuilding embeddings with the recommended MiniLM model.</p>
+  <p class="note">Source: CFPB Consumer Complaint Database API and field reference. Generated from local project outputs in <code>data/processed</code> and <code>vector_store</code>.</p>
+</main>
+</body>
+</html>

@@ -1,0 +1,37 @@
+{
+  "raw_records": 600,
+  "records_with_narratives": 600,
+  "records_without_narratives": 0,
+  "product_counts": {
+    "Credit Card": 240,
+    "Money Transfer": 120,
+    "Personal Loan": 120,
+    "Savings Account": 120
+  },
+  "top_issues": {
+    "Problem with a purchase shown on your statement": 63,
+    "Managing an account": 60,
+    "Fraud or scam": 50,
+    "Charged fees or interest you didn't expect": 44,
+    "Problem when making payments": 36,
+    "Other features, terms, or problems": 34,
+    "Other transaction problem": 33,
+    "Problem with a credit reporting company's investigation into an existing problem": 30,
+    "Fees or interest": 21,
+    "Problem with a lender or other company charging your account": 21
+  },
+  "narrative_word_count": {
+    "min": 10,
+    "median": 180.0,
+    "mean": 232.31333333333333,
+    "p90": 474.1,
+    "max": 2589
+  },
+  "filtered_records": 600,
+  "cleaned_records_by_product": {
+    "Credit Card": 240,
+    "Money Transfer": 120,
+    "Personal Loan": 120,
+    "Savings Account": 120
+  }
+}

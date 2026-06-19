@@ -1,0 +1,7 @@
+pandas
+numpy
+pillow
+streamlit
+sentence-transformers
+chromadb
+faiss-cpu
