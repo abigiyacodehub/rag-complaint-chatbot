@@ -1,41 +1,41 @@
-question,product_filter,top_product,top_issue,top_score,answer,quality_notes
-Why are customers frustrated with credit cards?,Credit Card,Credit Card,Getting a credit card,0.4041,"Based on the retrieved complaints, the strongest signals relate to Credit Card.
+question,product_filter,top_product,top_issue,top_score,mean_top5_score,expected_product_found,answer_has_evidence,source_complaint_ids,answer,quality_notes
+Why are customers frustrated with credit cards?,Credit Card,Credit Card,Getting a credit card,0.4041,0.3062,True,True,7444649; 7444649; 7444649,"Based on the retrieved complaints, the strongest signals relate to Credit Card.
 The most repeated issue theme in the retrieved evidence is Getting a credit card.
 Companies appearing in the top evidence include BANK OF AMERICA, NATIONAL ASSOCIATION, U.S. BANCORP.
 Representative evidence:
 - Credit Card / Getting a credit card: redit cards. i had a problem with boa with opening credit card at , ca ....
 - Credit Card / Getting a credit card: w days i received another credit card again with a different number. i called bank of america again to tell them that i received two credit card with two different number, they said they are the same. i went to the bank of america at ca tried to cancel my two...
 - Credit Card / Getting a credit card: between years of to . i have opened two visa credit cards with bank of america one was at , ca another one was at ca . both credit cards never arrive to my home address after more than a month, i called bank of america to tell that i didn t receive my credit c...
-This answer is grounded in the local vector store and should be treated as directional for the sample until the full production complaint corpus is indexed.",Relevant if the top chunks discuss the requested product/problem and include traceable complaint metadata.
-What problems do personal loan customers report?,Personal Loan,Personal Loan,Problems receiving the advance,0.2037,"Based on the retrieved complaints, the strongest signals relate to Personal Loan.
+This answer is grounded in the local vector store and should be treated as directional for the sample until the full production complaint corpus is indexed.",Pass: product-filtered retrieval returned traceable complaint evidence.
+What problems do personal loan customers report?,Personal Loan,Personal Loan,Problems receiving the advance,0.2037,0.1914,True,True,21580738; 21315757; 21580738,"Based on the retrieved complaints, the strongest signals relate to Personal Loan.
 The most repeated issue theme in the retrieved evidence is Problems receiving the advance.
 Companies appearing in the top evidence include BANK OF AMERICA, NATIONAL ASSOCIATION, Rosebud Economic Development Corporation, Kikoff Inc..
 Representative evidence:
 - Personal Loan / Problems receiving the advance: product service : personal loan from retirement account 401 k issue : incorrect information on report problem with account handling company names involved : former recordkeeper current recordkeeper plan sponsor following merger with and complaint i am filing a...
 - Personal Loan / Charged fees or interest you didn't expect: ve signed for the loan. and i told her you all are loan sharks....
 - Personal Loan / Problems receiving the advance: n from to , my loan was active and being repaid on schedule. i did not request any distribution. i did not receive any effective notice regarding : the plan transition how my loan would be handled any requirement or method to continue repayment despite this, m...
-This answer is grounded in the local vector store and should be treated as directional for the sample until the full production complaint corpus is indexed.",Relevant if the top chunks discuss the requested product/problem and include traceable complaint metadata.
-What savings account issues appear in the complaints?,Savings Account,Savings Account,Managing an account,0.3706,"Based on the retrieved complaints, the strongest signals relate to Savings Account.
+This answer is grounded in the local vector store and should be treated as directional for the sample until the full production complaint corpus is indexed.",Pass: product-filtered retrieval returned traceable complaint evidence.
+What savings account issues appear in the complaints?,Savings Account,Savings Account,Managing an account,0.3706,0.3599,True,True,22631463; 22634679; 22652846,"Based on the retrieved complaints, the strongest signals relate to Savings Account.
 The most repeated issue theme in the retrieved evidence is Managing an account.
 Companies appearing in the top evidence include FourLeaf Federal Credit Union, BMO BANK NATIONAL ASSOCIATION, UNITED SERVICES AUTOMOBILE ASSOCIATION.
 Representative evidence:
 - Savings Account / Managing an account: the funds from the third-party check, endorsed in the fashion they require in the bmo deposit handbook , from my friends withdrawal. i gave him cash in the value of the check and deposited the check mobile into my checking account i have had with bmo for years...
 - Savings Account / Incorrect information on your report: i am submitting this complaint regarding the continued reporting of my past account history by fourleaf federal credit union to and or . i acknowledge that the account was opened by me and that the negative balance associated with the account has already been...
 - Savings Account / Managing an account: i disputed a transaction in year with usaa.they credited my account back the money.in they reversed the transaction.so now my account is overdraft ed . the information that was sent over by the company showed no proof as to me using there service.i have reques...
-This answer is grounded in the local vector store and should be treated as directional for the sample until the full production complaint corpus is indexed.",Relevant if the top chunks discuss the requested product/problem and include traceable complaint metadata.
-Why do customers complain about money transfers?,Money Transfer,Money Transfer,Lost or stolen money order,0.2596,"Based on the retrieved complaints, the strongest signals relate to Money Transfer.
+This answer is grounded in the local vector store and should be treated as directional for the sample until the full production complaint corpus is indexed.",Pass: product-filtered retrieval returned traceable complaint evidence.
+Why do customers complain about money transfers?,Money Transfer,Money Transfer,Lost or stolen money order,0.2596,0.1908,True,True,22156757; 22240674; 22684589,"Based on the retrieved complaints, the strongest signals relate to Money Transfer.
 The most repeated issue theme in the retrieved evidence is Other transaction problem.
 Companies appearing in the top evidence include WELLS FARGO & COMPANY, U.S. BANCORP.
 Representative evidence:
 - Money Transfer / Lost or stolen money order: now and ive not gotten my money. i want an action to be taken. i want to want my money released. have reported this case too and order institutions like the fbi orders so i can get my money back...
 - Money Transfer / Other transaction problem: ill solve this and get my money back. thank you in advance...
 - Money Transfer / Other transaction problem: es care of me everyday. why do these people get to decide how or when or why i use my money. i now have no money available, have missed appointments with contractors to build my new home and all they can tell me is they will call me tomorrow. i dont know what...
-This answer is grounded in the local vector store and should be treated as directional for the sample until the full production complaint corpus is indexed.",Relevant if the top chunks discuss the requested product/problem and include traceable complaint metadata.
-Which complaint themes appear across multiple products?,All,Personal Loan,Charged fees or interest you didn't expect,0.3419,"Based on the retrieved complaints, the strongest signals relate to Personal Loan, Credit Card.
+This answer is grounded in the local vector store and should be treated as directional for the sample until the full production complaint corpus is indexed.",Pass: product-filtered retrieval returned traceable complaint evidence.
+Which complaint themes appear across multiple products?,All,Personal Loan,Charged fees or interest you didn't expect,0.3419,0.2428,True,True,22333337; 22657390; 22333337,"Based on the retrieved complaints, the strongest signals relate to Personal Loan, Credit Card.
 The most repeated issue theme in the retrieved evidence is Charged fees or interest you didn't expect.
 Companies appearing in the top evidence include PENTAGON FEDERAL CREDIT UNION, WELLS FARGO & COMPANY, CITIBANK, N.A..
 Representative evidence:
 - Personal Loan / Charged fees or interest you didn't expect: mitting the complaint to penfed directly in year . year...
 - Credit Card / Closing your account: of flawless credit history with absolutely no late payments or defaults across any institution, including both and citi. unwarranted action : approximately years ago, citi closed a previous aadvantage card of mine without any stated cause, which prompted my or...
 - Personal Loan / Charged fees or interest you didn't expect: nconsistent information. i want to note that every penfed employee i personally spoke with was polite and professional. my complaint concerns the institutions processes, disclosure timing, compliance handling, and communication failures not the demeanor of ind...
-This answer is grounded in the local vector store and should be treated as directional for the sample until the full production complaint corpus is indexed.",Relevant if the top chunks discuss the requested product/problem and include traceable complaint metadata.
+This answer is grounded in the local vector store and should be treated as directional for the sample until the full production complaint corpus is indexed.",Pass: product-filtered retrieval returned traceable complaint evidence.

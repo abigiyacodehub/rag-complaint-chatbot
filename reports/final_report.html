@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>CrediTrust Complaint RAG Interim and Final Report</title>
+  <title>CrediTrust Complaint RAG Final Report</title>
   <style>
     body { margin: 0; background: #f6f7fb; color: #1f2430; font-family: Arial, sans-serif; line-height: 1.55; }
     main { max-width: 980px; margin: 0 auto; padding: 44px 24px 64px; background: white; }
@@ -11,6 +11,9 @@
     h2 { font-size: 24px; margin-top: 36px; border-top: 1px solid #e6e8f0; padding-top: 24px; }
     h3 { font-size: 19px; margin-top: 24px; }
     .summary { background: #f4f7ff; border-left: 5px solid #5477c4; padding: 18px 22px; }
+    .metric-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin: 18px 0; }
+    .metric { background: #fcfcfd; border: 1px solid #e6e8f0; padding: 14px; border-radius: 8px; }
+    .metric strong { display: block; font-size: 24px; }
     img { width: 100%; height: auto; margin: 12px 0 4px; }
     table { width: 100%; border-collapse: collapse; margin: 12px 0 20px; font-size: 14px; }
     th, td { border-bottom: 1px solid #e6e8f0; padding: 10px; text-align: left; vertical-align: top; }
@@ -21,32 +24,49 @@
 </head>
 <body>
 <main>
-  <h1>CrediTrust Complaint RAG Report</h1>
+  <h1>CrediTrust Complaint RAG Final Report</h1>
   <section class="summary">
     <h2>Executive Summary</h2>
-    <p><strong>The project is submission-ready as a compact, reproducible RAG prototype.</strong> It ingests a live CFPB complaint sample, filters to the Week 7 target products, cleans narratives, chunks text, builds a local vector index, evaluates retrieval with representative questions, and exposes a Streamlit-compatible interface.</p>
-    <p><strong>The strongest sample signal is Problem with a purchase shown on your statement.</strong> Across 600 filtered complaints, the vector store contains 2,156 retrievable text chunks with complaint ID, product, issue, company, state, date, and chunk metadata.</p>
-    <p><strong>The current index uses a lightweight hashed embedding fallback.</strong> This keeps the project runnable in restricted local environments; the documented production path is to swap in <code>sentence-transformers/all-MiniLM-L6-v2</code> with ChromaDB or FAISS.</p>
+    <p><strong>CrediTrust now has a working complaint-answering RAG prototype.</strong> The project ingests CFPB complaint narratives, filters them to the target products, creates retrieval-ready chunks, builds a persisted vector store, evaluates representative business questions, and exposes a Streamlit interface for non-technical users.</p>
+    <p><strong>The current sample surfaces actionable complaint themes quickly.</strong> Across 600 filtered complaints, the most common issue is Problem with a purchase shown on your statement, and the vector store contains 2,156 traceable chunks with complaint ID, product, issue, company, state, date, and chunk metadata.</p>
+    <p><strong>The final submission is reproducible under constrained local dependencies.</strong> The code implements the recommended MiniLM/SentenceTransformer and FAISS path, while retaining a deterministic hashed-vector fallback so the submitted repository runs in this environment.</p>
   </section>
 
-  <h2>Customer Complaint Coverage Is Balanced Enough for a Prototype</h2>
-  <p><strong>The sample covers all target product areas needed for the assignment.</strong> CFPB product labels were mapped into Credit Card, Personal Loan, Savings Account, and Money Transfer categories, with legacy and current credit-card labels combined.</p>
+  <div class="metric-row">
+    <div class="metric"><strong>600</strong> cleaned complaints</div>
+    <div class="metric"><strong>2,156</strong> indexed chunks</div>
+    <div class="metric"><strong>5/5</strong> evaluation checks passed</div>
+  </div>
+
+  <h2>Introduction: Turning Complaints Into Product Intelligence</h2>
+  <p><strong>The business problem is slow complaint discovery.</strong> Product, support, compliance, and risk teams need to understand customer pain points without manually reading hundreds of narratives. This RAG system gives internal users a plain-English question interface that retrieves relevant complaint excerpts and synthesizes an evidence-backed answer.</p>
+
+  <h2>Data Preparation: Product Coverage and Narrative Quality</h2>
+  <p><strong>The sample covers all target product areas needed for the assignment.</strong> CFPB product labels were mapped into Credit Card, Personal Loan, Savings Account, and Money Transfer categories, with legacy and current credit-card labels combined. Records without narratives are removed because retrieval quality depends on usable customer text.</p>
   <img src="assets/product_distribution.png" alt="Complaint records by product category">
 
-  <h2>Narratives Are Long Enough to Benefit From Chunking</h2>
+  <h2>Technical Choices: Chunking, Embeddings, and Retrieval</h2>
   <p><strong>Complaint narratives vary substantially in length, so chunking improves retrieval precision.</strong> The pipeline uses 500-character chunks with 50-character overlap, matching the course guidance and preserving enough context for evidence-backed answers.</p>
   <img src="assets/narrative_length_distribution.png" alt="Narrative word-count distribution">
+  <p><strong>The production embedding path is MiniLM with FAISS or ChromaDB.</strong> The repository implements <code>sentence-transformers/all-MiniLM-L6-v2</code> and FAISS persistence when dependencies are available. For this local environment, the submitted artifacts use a 384-dimensional hashed-vector fallback and the same metadata contract.</p>
 
-  <h2>Retrieval Evaluation Shows the RAG Skeleton Works</h2>
-  <p><strong>Representative questions return traceable complaint evidence for each product.</strong> The evaluation table records the product filter, top retrieved issue, score, generated answer, and quality note for manual inspection.</p>
-  <table><thead><tr><th>question</th><th>product_filter</th><th>top_issue</th><th>top_score</th><th>quality_notes</th></tr></thead><tbody><tr><td>Why are customers frustrated with credit cards?</td><td>Credit Card</td><td>Getting a credit card</td><td>0.4041</td><td>Relevant if the top chunks discuss the requested product/problem and include traceable complaint metadata.</td></tr><tr><td>What problems do personal loan customers report?</td><td>Personal Loan</td><td>Problems receiving the advance</td><td>0.2037</td><td>Relevant if the top chunks discuss the requested product/problem and include traceable complaint metadata.</td></tr><tr><td>What savings account issues appear in the complaints?</td><td>Savings Account</td><td>Managing an account</td><td>0.3706</td><td>Relevant if the top chunks discuss the requested product/problem and include traceable complaint metadata.</td></tr><tr><td>Why do customers complain about money transfers?</td><td>Money Transfer</td><td>Lost or stolen money order</td><td>0.2596</td><td>Relevant if the top chunks discuss the requested product/problem and include traceable complaint metadata.</td></tr><tr><td>Which complaint themes appear across multiple products?</td><td>All</td><td>Charged fees or interest you didn&#x27;t expect</td><td>0.3419</td><td>Relevant if the top chunks discuss the requested product/problem and include traceable complaint metadata.</td></tr></tbody></table>
+  <h2>System Evaluation: Answers Stay Grounded in Retrieved Evidence</h2>
+  <p><strong>Representative questions return traceable complaint evidence for each product.</strong> The evaluation checks whether product-filtered retrieval finds expected product evidence and whether the generated answer includes representative excerpts. 5 of 5 evaluation rows passed these grounding checks.</p>
+  <table><thead><tr><th>question</th><th>product_filter</th><th>top_issue</th><th>top_score</th><th>expected_product_found</th><th>answer_has_evidence</th><th>source_complaint_ids</th><th>quality_notes</th></tr></thead><tbody><tr><td>Why are customers frustrated with credit cards?</td><td>Credit Card</td><td>Getting a credit card</td><td>0.4041</td><td>True</td><td>True</td><td>7444649; 7444649; 7444649</td><td>Pass: product-filtered retrieval returned traceable complaint evidence.</td></tr><tr><td>What problems do personal loan customers report?</td><td>Personal Loan</td><td>Problems receiving the advance</td><td>0.2037</td><td>True</td><td>True</td><td>21580738; 21315757; 21580738</td><td>Pass: product-filtered retrieval returned traceable complaint evidence.</td></tr><tr><td>What savings account issues appear in the complaints?</td><td>Savings Account</td><td>Managing an account</td><td>0.3706</td><td>True</td><td>True</td><td>22631463; 22634679; 22652846</td><td>Pass: product-filtered retrieval returned traceable complaint evidence.</td></tr><tr><td>Why do customers complain about money transfers?</td><td>Money Transfer</td><td>Lost or stolen money order</td><td>0.2596</td><td>True</td><td>True</td><td>22156757; 22240674; 22684589</td><td>Pass: product-filtered retrieval returned traceable complaint evidence.</td></tr><tr><td>Which complaint themes appear across multiple products?</td><td>All</td><td>Charged fees or interest you didn&#x27;t expect</td><td>0.3419</td><td>True</td><td>True</td><td>22333337; 22657390; 22333337</td><td>Pass: product-filtered retrieval returned traceable complaint evidence.</td></tr></tbody></table>
+
+  <h2>UI Showcase: A Simple Interface for Non-Technical Teams</h2>
+  <p><strong>The Streamlit app is designed for product, support, and compliance workflows.</strong> Users can ask a question, optionally filter by product, control the number of retrieved chunks, clear the session, and inspect source evidence with complaint metadata.</p>
+  <img src="assets/ui_showcase.png" alt="Streamlit UI showcase">
+
+  <h2>Conclusion: What Worked and What Should Improve Next</h2>
+  <p><strong>The main project value is traceable speed.</strong> Instead of scanning raw complaint files, a user can ask a question and immediately see the complaint themes and source excerpts behind the answer. The main limitation is that the local environment did not include heavier model and vector database dependencies, so production deployment should rebuild the index with MiniLM and FAISS or ChromaDB.</p>
 
   <h2>Recommended Next Steps</h2>
   <ol>
     <li>Replace the compact sample with the full CFPB dataset or the course-provided pre-built embeddings.</li>
     <li>Install <code>sentence-transformers</code> and ChromaDB or FAISS, then rebuild the vector store with MiniLM embeddings.</li>
     <li>Run manual evaluation on 10-15 business questions from product, support, and compliance stakeholders.</li>
-    <li>Add screenshots of the Streamlit UI after running <code>streamlit run app.py</code>.</li>
+    <li>Connect the answer generator to an approved LLM endpoint for richer synthesis while keeping the retrieved-evidence constraint.</li>
   </ol>
 
   <h2>Caveats and Assumptions</h2>

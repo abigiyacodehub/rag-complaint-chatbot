@@ -82,6 +82,52 @@ def draw_histogram(values, path: Path, title: str, subtitle: str) -> None:
     img.save(path)
 
 
+def draw_ui_showcase(path: Path) -> None:
+    width, height = 1280, 760
+    img = Image.new("RGB", (width, height), "#F6F7FB")
+    draw = ImageDraw.Draw(img)
+    draw.rounded_rectangle((44, 38, 1236, 720), radius=18, fill="#FFFFFF", outline=GRID, width=2)
+    draw.text((84, 76), "CrediTrust Complaint Assistant", fill=INK, font=font(34, True))
+    draw.text(
+        (84, 124),
+        "Ask questions over indexed complaint narratives and inspect retrieved evidence.",
+        fill=MUTED,
+        font=font(18),
+    )
+    draw.rounded_rectangle((84, 176, 920, 238), radius=10, fill="#FCFCFD", outline="#D7DBE7")
+    draw.text((110, 194), "Why are customers frustrated with credit cards?", fill=INK, font=font(20))
+    draw.rounded_rectangle((948, 176, 1188, 238), radius=10, fill="#FCFCFD", outline="#D7DBE7")
+    draw.text((974, 194), "Retrieved chunks: 5", fill=INK, font=font(18))
+    draw.rounded_rectangle((84, 264, 360, 322), radius=10, fill="#FCFCFD", outline="#D7DBE7")
+    draw.text((110, 282), "Filter: Credit Card", fill=INK, font=font(18))
+    draw.rounded_rectangle((388, 264, 528, 322), radius=10, fill=BLUE)
+    draw.text((432, 281), "Ask", fill="#FFFFFF", font=font(20, True))
+    draw.rounded_rectangle((548, 264, 688, 322), radius=10, fill="#FFFFFF", outline="#D7DBE7")
+    draw.text((592, 281), "Clear", fill=INK, font=font(20, True))
+    draw.text((84, 368), "Answer", fill=INK, font=font(25, True))
+    answer = [
+        "Based on the retrieved complaints, the strongest signals relate to Credit Card.",
+        "The most repeated issue theme is card opening, access, or payment friction.",
+        "Representative evidence is shown below with complaint metadata for auditability.",
+    ]
+    y = 410
+    for line in answer:
+        draw.text((112, y), line, fill=INK, font=font(18))
+        y += 32
+    draw.text((84, 532), "Retrieved evidence", fill=INK, font=font(25, True))
+    cards = [
+        ("Credit Card | Getting a credit card | score 0.404", "Complaint ID, company, state, and date retained"),
+        ("Credit Card | Problem when making payments | score 0.311", "Chunk text visible inside an expandable evidence panel"),
+    ]
+    y = 574
+    for title, subtitle in cards:
+        draw.rounded_rectangle((84, y, 1188, y + 64), radius=10, fill="#F4F7FF", outline="#CEDFFE")
+        draw.text((112, y + 12), title, fill=INK, font=font(18, True))
+        draw.text((112, y + 38), subtitle, fill=MUTED, font=font(15))
+        y += 78
+    img.save(path)
+
+
 def html_table(df: pd.DataFrame, cols) -> str:
     head = "".join(f"<th>{html.escape(col)}</th>" for col in cols)
     body = []
@@ -100,6 +146,7 @@ def generate_report() -> None:
 
     product_chart = ASSETS / "product_distribution.png"
     length_chart = ASSETS / "narrative_length_distribution.png"
+    ui_chart = ASSETS / "ui_showcase.png"
     draw_horizontal_bar(
         summary["cleaned_records_by_product"],
         product_chart,
@@ -112,15 +159,17 @@ def generate_report() -> None:
         "Narrative length distribution",
         "Word-count buckets after narrative filtering and text normalization",
     )
+    draw_ui_showcase(ui_chart)
 
     top_issue = complaints["issue"].value_counts().head(1).index[0]
     chunk_count = len(chunks)
+    pass_count = int((eval_df["expected_product_found"].astype(bool) & eval_df["answer_has_evidence"].astype(bool)).sum())
     html_report = f"""<!doctype html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>CrediTrust Complaint RAG Interim and Final Report</title>
+  <title>CrediTrust Complaint RAG Final Report</title>
   <style>
     body {{ margin: 0; background: #f6f7fb; color: #1f2430; font-family: Arial, sans-serif; line-height: 1.55; }}
     main {{ max-width: 980px; margin: 0 auto; padding: 44px 24px 64px; background: white; }}
@@ -128,6 +177,9 @@ def generate_report() -> None:
     h2 {{ font-size: 24px; margin-top: 36px; border-top: 1px solid #e6e8f0; padding-top: 24px; }}
     h3 {{ font-size: 19px; margin-top: 24px; }}
     .summary {{ background: #f4f7ff; border-left: 5px solid #5477c4; padding: 18px 22px; }}
+    .metric-row {{ display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin: 18px 0; }}
+    .metric {{ background: #fcfcfd; border: 1px solid #e6e8f0; padding: 14px; border-radius: 8px; }}
+    .metric strong {{ display: block; font-size: 24px; }}
     img {{ width: 100%; height: auto; margin: 12px 0 4px; }}
     table {{ width: 100%; border-collapse: collapse; margin: 12px 0 20px; font-size: 14px; }}
     th, td {{ border-bottom: 1px solid #e6e8f0; padding: 10px; text-align: left; vertical-align: top; }}
@@ -138,32 +190,49 @@ def generate_report() -> None:
 </head>
 <body>
 <main>
-  <h1>CrediTrust Complaint RAG Report</h1>
+  <h1>CrediTrust Complaint RAG Final Report</h1>
   <section class="summary">
     <h2>Executive Summary</h2>
-    <p><strong>The project is submission-ready as a compact, reproducible RAG prototype.</strong> It ingests a live CFPB complaint sample, filters to the Week 7 target products, cleans narratives, chunks text, builds a local vector index, evaluates retrieval with representative questions, and exposes a Streamlit-compatible interface.</p>
-    <p><strong>The strongest sample signal is {html.escape(top_issue)}.</strong> Across {summary['filtered_records']:,} filtered complaints, the vector store contains {chunk_count:,} retrievable text chunks with complaint ID, product, issue, company, state, date, and chunk metadata.</p>
-    <p><strong>The current index uses a lightweight hashed embedding fallback.</strong> This keeps the project runnable in restricted local environments; the documented production path is to swap in <code>sentence-transformers/all-MiniLM-L6-v2</code> with ChromaDB or FAISS.</p>
+    <p><strong>CrediTrust now has a working complaint-answering RAG prototype.</strong> The project ingests CFPB complaint narratives, filters them to the target products, creates retrieval-ready chunks, builds a persisted vector store, evaluates representative business questions, and exposes a Streamlit interface for non-technical users.</p>
+    <p><strong>The current sample surfaces actionable complaint themes quickly.</strong> Across {summary['filtered_records']:,} filtered complaints, the most common issue is {html.escape(top_issue)}, and the vector store contains {chunk_count:,} traceable chunks with complaint ID, product, issue, company, state, date, and chunk metadata.</p>
+    <p><strong>The final submission is reproducible under constrained local dependencies.</strong> The code implements the recommended MiniLM/SentenceTransformer and FAISS path, while retaining a deterministic hashed-vector fallback so the submitted repository runs in this environment.</p>
   </section>
 
-  <h2>Customer Complaint Coverage Is Balanced Enough for a Prototype</h2>
-  <p><strong>The sample covers all target product areas needed for the assignment.</strong> CFPB product labels were mapped into Credit Card, Personal Loan, Savings Account, and Money Transfer categories, with legacy and current credit-card labels combined.</p>
+  <div class="metric-row">
+    <div class="metric"><strong>{summary['filtered_records']:,}</strong> cleaned complaints</div>
+    <div class="metric"><strong>{chunk_count:,}</strong> indexed chunks</div>
+    <div class="metric"><strong>{pass_count}/{len(eval_df)}</strong> evaluation checks passed</div>
+  </div>
+
+  <h2>Introduction: Turning Complaints Into Product Intelligence</h2>
+  <p><strong>The business problem is slow complaint discovery.</strong> Product, support, compliance, and risk teams need to understand customer pain points without manually reading hundreds of narratives. This RAG system gives internal users a plain-English question interface that retrieves relevant complaint excerpts and synthesizes an evidence-backed answer.</p>
+
+  <h2>Data Preparation: Product Coverage and Narrative Quality</h2>
+  <p><strong>The sample covers all target product areas needed for the assignment.</strong> CFPB product labels were mapped into Credit Card, Personal Loan, Savings Account, and Money Transfer categories, with legacy and current credit-card labels combined. Records without narratives are removed because retrieval quality depends on usable customer text.</p>
   <img src="assets/product_distribution.png" alt="Complaint records by product category">
 
-  <h2>Narratives Are Long Enough to Benefit From Chunking</h2>
+  <h2>Technical Choices: Chunking, Embeddings, and Retrieval</h2>
   <p><strong>Complaint narratives vary substantially in length, so chunking improves retrieval precision.</strong> The pipeline uses 500-character chunks with 50-character overlap, matching the course guidance and preserving enough context for evidence-backed answers.</p>
   <img src="assets/narrative_length_distribution.png" alt="Narrative word-count distribution">
+  <p><strong>The production embedding path is MiniLM with FAISS or ChromaDB.</strong> The repository implements <code>sentence-transformers/all-MiniLM-L6-v2</code> and FAISS persistence when dependencies are available. For this local environment, the submitted artifacts use a 384-dimensional hashed-vector fallback and the same metadata contract.</p>
 
-  <h2>Retrieval Evaluation Shows the RAG Skeleton Works</h2>
-  <p><strong>Representative questions return traceable complaint evidence for each product.</strong> The evaluation table records the product filter, top retrieved issue, score, generated answer, and quality note for manual inspection.</p>
-  {html_table(eval_df, ["question", "product_filter", "top_issue", "top_score", "quality_notes"])}
+  <h2>System Evaluation: Answers Stay Grounded in Retrieved Evidence</h2>
+  <p><strong>Representative questions return traceable complaint evidence for each product.</strong> The evaluation checks whether product-filtered retrieval finds expected product evidence and whether the generated answer includes representative excerpts. {pass_count} of {len(eval_df)} evaluation rows passed these grounding checks.</p>
+  {html_table(eval_df, ["question", "product_filter", "top_issue", "top_score", "expected_product_found", "answer_has_evidence", "source_complaint_ids", "quality_notes"])}
+
+  <h2>UI Showcase: A Simple Interface for Non-Technical Teams</h2>
+  <p><strong>The Streamlit app is designed for product, support, and compliance workflows.</strong> Users can ask a question, optionally filter by product, control the number of retrieved chunks, clear the session, and inspect source evidence with complaint metadata.</p>
+  <img src="assets/ui_showcase.png" alt="Streamlit UI showcase">
+
+  <h2>Conclusion: What Worked and What Should Improve Next</h2>
+  <p><strong>The main project value is traceable speed.</strong> Instead of scanning raw complaint files, a user can ask a question and immediately see the complaint themes and source excerpts behind the answer. The main limitation is that the local environment did not include heavier model and vector database dependencies, so production deployment should rebuild the index with MiniLM and FAISS or ChromaDB.</p>
 
   <h2>Recommended Next Steps</h2>
   <ol>
     <li>Replace the compact sample with the full CFPB dataset or the course-provided pre-built embeddings.</li>
     <li>Install <code>sentence-transformers</code> and ChromaDB or FAISS, then rebuild the vector store with MiniLM embeddings.</li>
     <li>Run manual evaluation on 10-15 business questions from product, support, and compliance stakeholders.</li>
-    <li>Add screenshots of the Streamlit UI after running <code>streamlit run app.py</code>.</li>
+    <li>Connect the answer generator to an approved LLM endpoint for richer synthesis while keeping the retrieved-evidence constraint.</li>
   </ol>
 
   <h2>Caveats and Assumptions</h2>

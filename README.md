@@ -42,6 +42,18 @@ Task 2 evidence:
 - Persisted local vector index: `vector_store/hashed_vector_index.npz`
 - Vector-store manifest: `vector_store/manifest.json`
 
+Task 3 evidence:
+
+- RAG core logic: `src/rag_pipeline.py`
+- Prompt template: `PROMPT_TEMPLATE` in `src/rag_pipeline.py`
+- Evaluation questions and results: `src/evaluate.py` and `data/processed/evaluation_results.csv`
+
+Task 4 evidence:
+
+- Interactive app: `app.py`
+- UI showcase image: `reports/assets/ui_showcase.png`
+- Final report: `reports/final_report.html`
+
 Run the app:
 
 ```bash
@@ -78,3 +90,13 @@ The sample maps CFPB products into the Week 7 target categories:
 
 - Interim report: `reports/interim_report.md`
 - Final report: `reports/final_report.html`
+
+## Final Submission Notes
+
+The final report follows the required Medium-style sections:
+
+- Introduction: business problem and RAG solution
+- Technical choices: data, chunking, embeddings, and vector store
+- System evaluation: test questions, generated answers, and quality checks
+- UI showcase: screenshot-style image of the Streamlit interface
+- Conclusion: learnings, limitations, and future improvements
