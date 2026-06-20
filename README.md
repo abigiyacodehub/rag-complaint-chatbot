@@ -25,6 +25,23 @@ python src/evaluate.py
 python src/generate_report.py
 ```
 
+Task 1 evidence:
+
+- EDA/preprocessing script: `src/preprocessing.py`
+- Product distribution and narrative-length figures: `reports/assets/`
+- Narrative availability counts and EDA metrics: `data/processed/eda_summary.json`
+- Cleaned dataset: `data/processed/filtered_complaints.csv`
+- Rubric-compatible cleaned dataset copy: `data/filtered_complaints.csv`
+
+Task 2 evidence:
+
+- Stratified sampling, chunking, embedding, and indexing script: `src/chunking_indexing.py`
+- Stratified sample output: `data/processed/stratified_sample.csv`
+- Chunk output: `data/processed/complaint_chunks.csv`
+- Vector store metadata: `vector_store/metadata.csv`
+- Persisted local vector index: `vector_store/hashed_vector_index.npz`
+- Vector-store manifest: `vector_store/manifest.json`
+
 Run the app:
 
 ```bash
@@ -51,10 +68,11 @@ The sample maps CFPB products into the Week 7 target categories:
 ## Technical Choices
 
 - Chunking: 500 characters with 50-character overlap.
-- Local embedding fallback: deterministic 384-dimensional hashed term vectors.
-- Production embedding recommendation: `sentence-transformers/all-MiniLM-L6-v2`.
-- Vector store: compressed NumPy matrix plus CSV metadata for local reproducibility.
-- Production vector database recommendation: ChromaDB for metadata filtering or FAISS for speed.
+- Stratified sampling: proportional sample targeting 15,000 complaints across product categories. The included live API sample contains 600 cleaned complaints, so the script keeps all rows and records the sample-size limitation in `vector_store/manifest.json`.
+- Embedding code: `sentence-transformers/all-MiniLM-L6-v2` through `SentenceTransformer` when dependencies are installed.
+- Local embedding fallback: deterministic 384-dimensional hashed term vectors for restricted environments.
+- Vector store: FAISS `IndexFlatIP` when `faiss-cpu` is installed; compressed NumPy matrix plus CSV metadata fallback for local reproducibility.
+- Metadata: every chunk keeps `complaint_id`, `product_category`, product, issue, company, state, date, `chunk_index`, and `total_chunks`.
 
 ## Reports
 

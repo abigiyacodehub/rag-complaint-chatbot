@@ -3,5 +3,6 @@ numpy
 pillow
 streamlit
 sentence-transformers
+langchain
 chromadb
 faiss-cpu

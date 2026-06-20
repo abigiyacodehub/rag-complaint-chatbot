@@ -4,9 +4,9 @@
   "records_without_narratives": 0,
   "product_counts": {
     "Credit Card": 240,
-    "Money Transfer": 120,
     "Personal Loan": 120,
-    "Savings Account": 120
+    "Savings Account": 120,
+    "Money Transfer": 120
   },
   "top_issues": {
     "Problem with a purchase shown on your statement": 63,

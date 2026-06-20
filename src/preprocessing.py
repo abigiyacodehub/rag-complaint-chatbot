@@ -1,10 +1,15 @@
 import json
 import re
-from collections import Counter
 
 import pandas as pd
 
-from config import DATA_PROCESSED, EDA_SUMMARY, FILTERED_COMPLAINTS, RAW_COMPLAINTS
+from config import (
+    DATA_PROCESSED,
+    EDA_SUMMARY,
+    FILTERED_COMPLAINTS,
+    FILTERED_COMPLAINTS_COMPAT,
+    RAW_COMPLAINTS,
+)
 
 
 BOILERPLATE_PATTERNS = [
@@ -13,6 +18,17 @@ BOILERPLATE_PATTERNS = [
     r"please investigate",
     r"to whom it may concern",
 ]
+
+TARGET_CATEGORIES = {"Credit Card", "Personal Loan", "Savings Account", "Money Transfer"}
+REQUIRED_COLUMNS = {
+    "complaint_id",
+    "product",
+    "product_category",
+    "issue",
+    "company",
+    "date_received",
+    "complaint_what_happened",
+}
 
 
 def clean_text(text: str) -> str:
@@ -52,18 +68,34 @@ def summarize(df: pd.DataFrame) -> dict:
     return summary
 
 
+def validate_input(df: pd.DataFrame) -> None:
+    missing = REQUIRED_COLUMNS.difference(df.columns)
+    if missing:
+        raise ValueError(f"Missing required raw complaint columns: {sorted(missing)}")
+    if df.empty:
+        raise ValueError("Raw complaint dataset is empty.")
+
+
 def preprocess() -> pd.DataFrame:
     DATA_PROCESSED.mkdir(parents=True, exist_ok=True)
+    if not RAW_COMPLAINTS.exists():
+        raise FileNotFoundError(f"Raw complaints file not found: {RAW_COMPLAINTS}")
     df = pd.read_csv(RAW_COMPLAINTS)
+    validate_input(df)
+    raw_summary = summarize(df)
+    df = df[df["product_category"].isin(TARGET_CATEGORIES)].copy()
     df = df[df["complaint_what_happened"].fillna("").str.strip().ne("")].copy()
     df["cleaned_narrative"] = df["complaint_what_happened"].map(clean_text)
     df["word_count"] = df["cleaned_narrative"].map(word_count)
     df = df[df["word_count"] >= 8].copy()
+    if df.empty:
+        raise ValueError("No complaints remain after product, narrative, and word-count filtering.")
     df["date_received"] = pd.to_datetime(df["date_received"], errors="coerce").dt.date.astype(str)
     df = df.sort_values(["product_category", "date_received", "complaint_id"])
     df.to_csv(FILTERED_COMPLAINTS, index=False)
+    df.to_csv(FILTERED_COMPLAINTS_COMPAT, index=False)
 
-    summary = summarize(df)
+    summary = raw_summary
     summary["filtered_records"] = int(len(df))
     summary["cleaned_records_by_product"] = {
         k: int(v) for k, v in df["product_category"].value_counts().to_dict().items()
@@ -71,6 +103,7 @@ def preprocess() -> pd.DataFrame:
     EDA_SUMMARY.write_text(json.dumps(summary, indent=2), encoding="utf-8")
     print(json.dumps(summary, indent=2))
     print(f"Saved filtered complaints to {FILTERED_COMPLAINTS}")
+    print(f"Saved rubric-compatible copy to {FILTERED_COMPLAINTS_COMPAT}")
     return df
 
 
