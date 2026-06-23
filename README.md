@@ -45,8 +45,10 @@ Task 2 evidence:
 Task 3 evidence:
 
 - RAG core logic: `src/rag_pipeline.py`
+- Generator module with local LLM call and fallback handling: `src/generator.py`
 - Prompt template: `PROMPT_TEMPLATE` in `src/rag_pipeline.py`
 - Evaluation questions and results: `src/evaluate.py` and `data/processed/evaluation_results.csv`
+- End-to-end RAG demo: `src/demo_rag_pipeline.py` and `reports/rag_demo_results.json`
 
 Task 4 evidence:
 
@@ -64,6 +66,12 @@ If Streamlit is not installed, the app can still be used from the command line:
 
 ```bash
 python app.py "Why are customers unhappy with credit cards?"
+```
+
+Run the end-to-end RAG demo used for the final report:
+
+```bash
+python src/demo_rag_pipeline.py
 ```
 
 ## Data
@@ -85,6 +93,7 @@ The sample maps CFPB products into the Week 7 target categories:
 - Local embedding fallback: deterministic 384-dimensional hashed term vectors for restricted environments.
 - Vector store: FAISS `IndexFlatIP` when `faiss-cpu` is installed; compressed NumPy matrix plus CSV metadata fallback for local reproducibility.
 - Metadata: every chunk keeps `complaint_id`, `product_category`, product, issue, company, state, date, `chunk_index`, and `total_chunks`.
+- Generation: local Hugging Face `transformers` text2text pipeline when available, with deterministic grounded fallback when LLM dependencies or model weights are unavailable.
 
 ## Reports
 

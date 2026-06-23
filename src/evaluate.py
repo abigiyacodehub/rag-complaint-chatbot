@@ -16,7 +16,7 @@ QUESTIONS = [
 def evaluate() -> pd.DataFrame:
     rows = []
     for product, question in QUESTIONS:
-        result = answer_question(question, top_k=5, product_category=product)
+        result = answer_question(question, top_k=5, product_category=product, use_llm=False)
         retrieved = result["retrieved"]
         top_products = {item["product_category"] for item in retrieved}
         expected_product_found = bool(product and product in top_products) if product else True

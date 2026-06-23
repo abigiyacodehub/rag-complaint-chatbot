@@ -1,11 +1,12 @@
-from collections import Counter
+import json
 from typing import Dict, List
 
 import numpy as np
 import pandas as pd
 
-from chunking_indexing import hashed_embedding
-from config import VECTOR_INDEX, VECTOR_METADATA
+from chunking_indexing import EMBEDDING_MODEL_NAME, hashed_embedding, sentence_transformer_embeddings
+from config import VECTOR_INDEX, VECTOR_MANIFEST, VECTOR_METADATA
+from generator import generate_response
 
 
 PROMPT_TEMPLATE = """You are a financial analyst assistant for CrediTrust.
@@ -20,18 +21,43 @@ Answer:"""
 
 
 def load_store():
+    if not VECTOR_INDEX.exists() or not VECTOR_METADATA.exists():
+        raise FileNotFoundError(
+            "Vector store artifacts are missing. Run `python src/chunking_indexing.py` first."
+        )
     embeddings = np.load(VECTOR_INDEX)["embeddings"]
     metadata = pd.read_csv(VECTOR_METADATA)
+    if len(metadata) != len(embeddings):
+        raise ValueError("Vector metadata row count does not match embedding matrix row count.")
     return embeddings, metadata
 
 
+def embedding_model_used() -> str:
+    if VECTOR_MANIFEST.exists():
+        manifest = json.loads(VECTOR_MANIFEST.read_text(encoding="utf-8"))
+        return str(manifest.get("embedding_model", "local-hashed-384d-fallback"))
+    return "local-hashed-384d-fallback"
+
+
+def embed_question(question: str) -> np.ndarray:
+    """Embed an incoming question with the same model family recorded for Task 2."""
+    model_name = embedding_model_used()
+    if model_name == EMBEDDING_MODEL_NAME:
+        return sentence_transformer_embeddings([question], model_name=model_name)[0]
+    return hashed_embedding(question)
+
+
 def retrieve(question: str, top_k: int = 5, product_category: str = "") -> List[Dict]:
+    if not question.strip():
+        raise ValueError("Question cannot be empty.")
     embeddings, metadata = load_store()
     candidate_idx = metadata.index
     if product_category:
         candidate_idx = metadata.index[metadata["product_category"].eq(product_category)]
+    if len(candidate_idx) == 0:
+        return []
     candidate_embeddings = embeddings[candidate_idx]
-    query = hashed_embedding(question)
+    query = embed_question(question)
     scores = candidate_embeddings @ query
     order = np.argsort(scores)[::-1][:top_k]
     results = []
@@ -43,37 +69,18 @@ def retrieve(question: str, top_k: int = 5, product_category: str = "") -> List[
     return results
 
 
-def synthesize_answer(question: str, retrieved: List[Dict]) -> str:
-    if not retrieved:
-        return "I do not have enough retrieved complaint evidence to answer this question."
-
-    products = Counter(item["product_category"] for item in retrieved)
-    issues = Counter(item["issue"] for item in retrieved)
-    companies = Counter(item["company"] for item in retrieved)
-    excerpts = []
-    for item in retrieved[:3]:
-        excerpts.append(
-            f"- {item['product_category']} / {item['issue']}: {item['text'][:260].strip()}..."
-        )
-
-    answer = [
-        f"Based on the retrieved complaints, the strongest signals relate to {', '.join([p for p, _ in products.most_common(2)])}.",
-        f"The most repeated issue theme in the retrieved evidence is {issues.most_common(1)[0][0]}.",
-        f"Companies appearing in the top evidence include {', '.join([c for c, _ in companies.most_common(3)])}.",
-        "Representative evidence:",
-        *excerpts,
-        "This answer is grounded in the local vector store and should be treated as directional for the sample until the full production complaint corpus is indexed.",
-    ]
-    return "\n".join(answer)
-
-
-def answer_question(question: str, top_k: int = 5, product_category: str = "") -> Dict:
+def answer_question(
+    question: str,
+    top_k: int = 5,
+    product_category: str = "",
+    use_llm: bool = True,
+) -> Dict:
     retrieved = retrieve(question, top_k=top_k, product_category=product_category)
     context = "\n\n".join(item["text"] for item in retrieved)
     prompt = PROMPT_TEMPLATE.format(context=context, question=question)
     return {
         "question": question,
-        "answer": synthesize_answer(question, retrieved),
+        "answer": generate_response(prompt, question, retrieved, use_llm=use_llm),
         "retrieved": retrieved,
         "prompt": prompt,
     }
