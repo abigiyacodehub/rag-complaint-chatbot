@@ -40,6 +40,11 @@ def run_streamlit() -> None:
         format_func=lambda value: value or "All products",
     )
     st.session_state.product = product
+    use_llm = st.checkbox(
+        "Use local LLM if available",
+        value=False,
+        help="Calls the Hugging Face generator path when transformers/model weights are installed; otherwise uses the grounded fallback.",
+    )
 
     ask, clear = st.columns([1, 1])
     ask_clicked = ask.button("Ask", type="primary")
@@ -49,7 +54,7 @@ def run_streamlit() -> None:
         st.rerun()
 
     if ask_clicked and question:
-        result = answer_question(question, top_k=top_k, product_category=product)
+        result = answer_question(question, top_k=top_k, product_category=product, use_llm=use_llm)
         st.subheader("Answer")
         st.write(result["answer"])
         st.subheader("Retrieved evidence")

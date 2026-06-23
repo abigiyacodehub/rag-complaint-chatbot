@@ -6,7 +6,8 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
 from config import VECTOR_INDEX, VECTOR_METADATA
-from rag_pipeline import answer_question, retrieve
+from generator import generate_response
+from rag_pipeline import PROMPT_TEMPLATE, answer_question, retrieve
 
 
 class RagPipelineTests(unittest.TestCase):
@@ -21,9 +22,22 @@ class RagPipelineTests(unittest.TestCase):
         self.assertEqual(results[0]["product_category"], "Credit Card")
 
     def test_answer_question_includes_evidence(self):
-        result = answer_question("Why are customers frustrated with credit cards?", product_category="Credit Card")
+        result = answer_question(
+            "Why are customers frustrated with credit cards?",
+            product_category="Credit Card",
+            use_llm=False,
+        )
         self.assertIn("Representative evidence:", result["answer"])
         self.assertTrue(result["retrieved"])
+
+    def test_prompt_template_instructs_grounding(self):
+        self.assertIn("financial analyst assistant", PROMPT_TEMPLATE)
+        self.assertIn("Use only the retrieved complaint excerpts", PROMPT_TEMPLATE)
+        self.assertIn("If the context is not enough", PROMPT_TEMPLATE)
+
+    def test_generator_handles_empty_retrieval(self):
+        answer = generate_response("prompt", "question", [], use_llm=False)
+        self.assertIn("do not have enough", answer)
 
 
 if __name__ == "__main__":
